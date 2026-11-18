@@ -1,0 +1,1 @@
+INSERT INTO users (username, password_hash, created_at) VALUES ($1, $2, CURRENT_TIMESTAMP) ON CONFLICT DO NOTHING RETURNING id;
