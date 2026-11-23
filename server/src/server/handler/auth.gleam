@@ -168,7 +168,12 @@ pub fn user_handler(req: wisp.Request, db: pog.Connection) -> wisp.Response {
 pub fn logout_handler(req: wisp.Request, db: pog.Connection) -> wisp.Response {
   case req.method {
     http.Post -> {
-      todo
+      case session_auth.clear_session(req, db) {
+        Error(_) -> wisp.internal_server_error()
+        Ok(_) ->
+          wisp.no_content()
+          |> wisp.set_cookie(req, "session", "", wisp.PlainText, 0)
+      }
     }
     _ -> wisp.method_not_allowed([http.Post])
   }

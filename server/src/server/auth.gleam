@@ -34,3 +34,18 @@ pub fn current_user(
     }
   }
 }
+
+pub fn clear_session(
+  req: wisp.Request,
+  db: pog.Connection,
+) -> Result(Nil, AuthError) {
+  case wisp.get_cookie(req, "session", wisp.PlainText) {
+    Error(_) -> Ok(Nil)
+    Ok(token) -> {
+      case sql.delete_session(db, hash_token(token)) {
+        Error(_) -> Error(DatabaseError)
+        Ok(_) -> Ok(Nil)
+      }
+    }
+  }
+}

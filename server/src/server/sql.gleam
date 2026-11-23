@@ -75,6 +75,39 @@ pub fn create_user(
   |> pog.execute(db)
 }
 
+/// A row you get from running the `delete_session` query
+/// defined in `./src/server/sql/delete_session.sql`.
+///
+/// > 🐿️ This type definition was generated automatically using v4.7.0 of the
+/// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
+///
+pub type DeleteSessionRow {
+  DeleteSessionRow(id: Int)
+}
+
+/// Runs the `delete_session` query
+/// defined in `./src/server/sql/delete_session.sql`.
+///
+/// > 🐿️ This function was generated automatically using v4.7.0 of
+/// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
+///
+pub fn delete_session(
+  db: pog.Connection,
+  token_hash: String,
+) -> Result(pog.Returned(DeleteSessionRow), pog.QueryError) {
+  let decoder = {
+    use id <- decode.field(0, decode.int)
+    decode.success(DeleteSessionRow(id:))
+  }
+
+  "DELETE FROM sessions WHERE token_hash = $1 RETURNING id;
+"
+  |> pog.query
+  |> pog.parameter(pog.text(token_hash))
+  |> pog.returning(decoder)
+  |> pog.execute(db)
+}
+
 /// A row you get from running the `get_current_user` query
 /// defined in `./src/server/sql/get_current_user.sql`.
 ///

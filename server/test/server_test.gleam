@@ -1,6 +1,8 @@
 import gleam/erlang/process
 import gleam/http
+import gleam/http/response
 import gleam/json
+import gleam/string
 import gleeunit
 import pog
 import server/handler/auth
@@ -29,14 +31,17 @@ fn test_db() -> pog.Connection {
 }
 
 pub fn login_requires_post_test() {
-  let response = auth.login_handler(simulate.request(http.Get, "/auth/login"), test_db())
+  let response =
+    auth.login_handler(simulate.request(http.Get, "/auth/login"), test_db())
   assert response.status == 405
 }
 
 pub fn login_rejects_missing_password_test() {
   let request =
     simulate.request(http.Post, "/auth/login")
-    |> simulate.json_body(json.object([#("email", json.string("test@example.com"))]))
+    |> simulate.json_body(
+      json.object([#("email", json.string("test@example.com"))]),
+    )
   let response = auth.login_handler(request, test_db())
   assert response.status == 400
 }
@@ -55,12 +60,14 @@ pub fn login_rejects_empty_credentials_test() {
 }
 
 pub fn me_requires_get_test() {
-  let response = auth.user_handler(simulate.request(http.Post, "/auth/me"), test_db())
+  let response =
+    auth.user_handler(simulate.request(http.Post, "/auth/me"), test_db())
   assert response.status == 405
 }
 
 pub fn me_requires_session_cookie_test() {
-  let response = auth.user_handler(simulate.request(http.Get, "/auth/me"), test_db())
+  let response =
+    auth.user_handler(simulate.request(http.Get, "/auth/me"), test_db())
   assert response.status == 401
 }
 
@@ -70,4 +77,27 @@ pub fn me_rejects_malformed_session_cookie_test() {
     |> simulate.header("cookie", "session=not-base64!!")
   let response = auth.user_handler(request, test_db())
   assert response.status == 401
+}
+
+pub fn logout_requires_post_test() {
+  let response =
+    auth.logout_handler(simulate.request(http.Get, "/auth/logout"), test_db())
+  assert response.status == 405
+}
+
+pub fn logout_without_session_clears_cookie_test() {
+  let response =
+    auth.logout_handler(simulate.request(http.Post, "/auth/logout"), test_db())
+  assert response.status == 204
+  let assert Ok(cookie) = response.get_header(response, "set-cookie")
+  assert string.contains(cookie, "session=")
+  assert string.contains(cookie, "Max-Age=0")
+}
+
+pub fn logout_with_malformed_cookie_clears_cookie_test() {
+  let request =
+    simulate.request(http.Post, "/auth/logout")
+    |> simulate.header("cookie", "session=not-base64!!")
+  let response = auth.logout_handler(request, test_db())
+  assert response.status == 204
 }
