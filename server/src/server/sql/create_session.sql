@@ -1,0 +1,1 @@
+INSERT INTO sessions (user_id, token_hash, expires) VALUES ($1, $2, CURRENT_TIMESTAMP + INTERVAL '3 days') RETURNING id;

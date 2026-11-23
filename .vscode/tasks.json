@@ -6,7 +6,10 @@
       "type": "shell",
       "command": "gleam run",
       "options": {
-        "cwd": "${workspaceFolder}/server"
+        "cwd": "${workspaceFolder}/server",
+        "env": {
+          "PATH": "C:\\Program Files\\Erlang OTP\\bin;${env:PATH}"
+        }
       },
       "isBackground": true,
       "problemMatcher": []
@@ -14,7 +17,7 @@
     {
       "label": "Start DB",
       "type": "shell",
-      "command": "podman compose up -d",
+      "command": "python -m podman_compose up -d",
       "options": {
         "cwd": "${workspaceFolder}/server"
       },
@@ -40,9 +43,24 @@
       "dependsOrder": "parallel"
     },
     {
+      "label": "Generate SQL",
+      "type": "shell",
+      "command": "gleam run -m squirrel",
+      "options": {
+        "cwd": "${workspaceFolder}/server",
+        "env": {
+          "DATABASE_URL": "postgres://gleam:gleam@localhost:5432/gleamdb",
+          "PATH": "C:\\Program Files\\Erlang OTP\\bin;${env:PATH}"
+        }
+      },
+      "dependsOn": "Start DB",
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    },
+    {
       "label": "Stop DB",
       "type": "shell",
-      "command": "podman compose down",
+      "command": "python -m podman_compose down",
       "options": {
         "cwd": "${workspaceFolder}/server"
       },

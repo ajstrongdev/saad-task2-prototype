@@ -61,3 +61,8 @@ pub fn register_handler(
     _ -> wisp.method_not_allowed([http.Post])
   }
 }
+
+pub fn login_handler(_req: wisp.Request, _db: pog.Connection) -> wisp.Response {
+  // Implement the login logic here
+  wisp.not_found()
+}
