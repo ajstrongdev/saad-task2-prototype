@@ -12,6 +12,8 @@ pub fn handle_request(req: Request, ctx: Context) -> Response {
     ["health"] -> health.handler(req)
     ["auth", "register"] -> auth.register_handler(req, ctx.db)
     ["auth", "login"] -> auth.login_handler(req, ctx.db)
+    ["auth", "me"] -> auth.user_handler(req, ctx.db)
+    ["auth", "logout"] -> auth.logout_handler(req, ctx.db)
     _ -> wisp.not_found()
   }
 }

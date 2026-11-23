@@ -1,5 +1,9 @@
+import gleam/erlang/process
 import gleam/http
+import gleam/json
 import gleeunit
+import pog
+import server/handler/auth
 import server/handler/health
 import wisp/simulate
 
@@ -18,4 +22,34 @@ pub fn get_health_test() {
   let response = health.handler(simulate.request(http.Get, "/health"))
   assert response.status == 200
   assert simulate.read_body(response) == "{\"status\": \"ok\"}"
+}
+
+fn test_db() -> pog.Connection {
+  pog.named_connection(process.new_name("auth_test_pool"))
+}
+
+pub fn login_requires_post_test() {
+  let response = auth.login_handler(simulate.request(http.Get, "/auth/login"), test_db())
+  assert response.status == 405
+}
+
+pub fn login_rejects_missing_password_test() {
+  let request =
+    simulate.request(http.Post, "/auth/login")
+    |> simulate.json_body(json.object([#("email", json.string("test@example.com"))]))
+  let response = auth.login_handler(request, test_db())
+  assert response.status == 400
+}
+
+pub fn login_rejects_empty_credentials_test() {
+  let request =
+    simulate.request(http.Post, "/auth/login")
+    |> simulate.json_body(
+      json.object([
+        #("email", json.string("  ")),
+        #("password", json.string("")),
+      ]),
+    )
+  let response = auth.login_handler(request, test_db())
+  assert response.status == 400
 }
