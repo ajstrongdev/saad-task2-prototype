@@ -75,6 +75,44 @@ pub fn create_user(
   |> pog.execute(db)
 }
 
+/// A row you get from running the `get_current_user` query
+/// defined in `./src/server/sql/get_current_user.sql`.
+///
+/// > 🐿️ This type definition was generated automatically using v4.7.0 of the
+/// > [squirrel package](https://github.com/giacomocavalieri/squirrel).
+///
+pub type GetCurrentUserRow {
+  GetCurrentUserRow(id: Int, email: String)
+}
+
+/// Runs the `get_current_user` query
+/// defined in `./src/server/sql/get_current_user.sql`.
+///
+/// > 🐿️ This function was generated automatically using v4.7.0 of
+/// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
+///
+pub fn get_current_user(
+  db: pog.Connection,
+  sessions_token_hash: String,
+) -> Result(pog.Returned(GetCurrentUserRow), pog.QueryError) {
+  let decoder = {
+    use id <- decode.field(0, decode.int)
+    use email <- decode.field(1, decode.string)
+    decode.success(GetCurrentUserRow(id:, email:))
+  }
+
+  "SELECT users.id, users.email
+FROM sessions
+JOIN users ON users.id = sessions.user_id
+WHERE sessions.token_hash = $1 AND sessions.expires > CURRENT_TIMESTAMP
+LIMIT 1;
+"
+  |> pog.query
+  |> pog.parameter(pog.text(sessions_token_hash))
+  |> pog.returning(decoder)
+  |> pog.execute(db)
+}
+
 /// A row you get from running the `get_user_by_email` query
 /// defined in `./src/server/sql/get_user_by_email.sql`.
 ///

@@ -1,11 +1,10 @@
 import argus
-import gleam/bit_array
-import gleam/crypto
 import gleam/dynamic/decode
 import gleam/http
 import gleam/json
 import gleam/string
 import pog
+import server/auth as session_auth
 import server/sql
 import wisp
 
@@ -15,6 +14,14 @@ type RegisterInput {
 
 type LoginInput {
   LoginInput(email: String, password: String)
+}
+
+fn invalid_credentials() -> wisp.Response {
+  wisp.json_response("{\"error\":\"Invalid email or password\"}", 401)
+}
+
+fn unauthorized() -> wisp.Response {
+  wisp.json_response("{\"error\":\"Unauthorized\"}", 401)
 }
 
 fn register_user(req: wisp.Request, db: pog.Connection) -> wisp.Response {
@@ -90,10 +97,6 @@ fn authenticate_user(req: wisp.Request, db: pog.Connection) -> wisp.Response {
   }
 }
 
-fn invalid_credentials() -> wisp.Response {
-  wisp.json_response("{\"error\":\"Invalid email or password\"}", 401)
-}
-
 fn create_login_session(
   req: wisp.Request,
   db: pog.Connection,
@@ -101,9 +104,7 @@ fn create_login_session(
   email: String,
 ) -> wisp.Response {
   let token = wisp.random_string(43)
-  let token_hash =
-    crypto.hash(crypto.Sha256, <<token:utf8>>)
-    |> bit_array.base64_url_encode(False)
+  let token_hash = session_auth.hash_token(token)
 
   case sql.create_session(db, user_id, token_hash) {
     Error(_) -> wisp.internal_server_error()
@@ -143,9 +144,32 @@ pub fn login_handler(req: wisp.Request, db: pog.Connection) -> wisp.Response {
 }
 
 pub fn user_handler(req: wisp.Request, db: pog.Connection) -> wisp.Response {
-  todo
+  case req.method {
+    http.Get -> {
+      case session_auth.current_user(req, db) {
+        Error(session_auth.Unauthorized) -> unauthorized()
+        Error(session_auth.DatabaseError) -> wisp.internal_server_error()
+        Ok(user) -> {
+          wisp.json_response(
+            json.object([
+              #("id", json.int(user.id)),
+              #("email", json.string(user.email)),
+            ])
+              |> json.to_string,
+            200,
+          )
+        }
+      }
+    }
+    _ -> wisp.method_not_allowed([http.Get])
+  }
 }
 
 pub fn logout_handler(req: wisp.Request, db: pog.Connection) -> wisp.Response {
-  todo
+  case req.method {
+    http.Post -> {
+      todo
+    }
+    _ -> wisp.method_not_allowed([http.Post])
+  }
 }

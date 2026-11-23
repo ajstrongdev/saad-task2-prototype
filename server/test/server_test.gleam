@@ -53,3 +53,21 @@ pub fn login_rejects_empty_credentials_test() {
   let response = auth.login_handler(request, test_db())
   assert response.status == 400
 }
+
+pub fn me_requires_get_test() {
+  let response = auth.user_handler(simulate.request(http.Post, "/auth/me"), test_db())
+  assert response.status == 405
+}
+
+pub fn me_requires_session_cookie_test() {
+  let response = auth.user_handler(simulate.request(http.Get, "/auth/me"), test_db())
+  assert response.status == 401
+}
+
+pub fn me_rejects_malformed_session_cookie_test() {
+  let request =
+    simulate.request(http.Get, "/auth/me")
+    |> simulate.header("cookie", "session=not-base64!!")
+  let response = auth.user_handler(request, test_db())
+  assert response.status == 401
+}
