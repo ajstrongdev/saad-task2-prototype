@@ -24,6 +24,13 @@ fn unauthorized() -> wisp.Response {
   wisp.json_response("{\"error\":\"Unauthorized\"}", 401)
 }
 
+fn error_response(message: String, status: Int) -> wisp.Response {
+  wisp.json_response(
+    json.object([#("error", json.string(message))]) |> json.to_string,
+    status,
+  )
+}
+
 fn register_user(req: wisp.Request, db: pog.Connection) -> wisp.Response {
   use body <- wisp.require_json(req)
 
@@ -34,12 +41,19 @@ fn register_user(req: wisp.Request, db: pog.Connection) -> wisp.Response {
   }
 
   case decode.run(body, decoder) {
-    Error(_) -> wisp.bad_request("Invalid request body")
+    Error(_) -> error_response("Invalid request body", 400)
     Ok(input) -> {
-      let email = string.trim(input.email)
-      case string.is_empty(email) || string.is_empty(input.password) {
-        True -> wisp.bad_request("email or password cannot be empty.")
-        False -> {
+      let email = input.email |> string.trim |> string.lowercase
+      case
+        string.is_empty(email) || string.is_empty(input.password),
+        string.contains(email, "@"),
+        string.length(input.password) >= 8
+      {
+        True, _, _ -> error_response("Email or password cannot be empty", 400)
+        _, False, _ -> error_response("Enter a valid email", 400)
+        _, _, False ->
+          error_response("Password must be at least 8 characters", 400)
+        False, True, True -> {
           case argus.hasher() |> argus.hash(input.password) {
             Error(_) -> wisp.internal_server_error()
             Ok(argus.HashOutput(_, encoded_hash)) -> {
@@ -54,7 +68,11 @@ fn register_user(req: wisp.Request, db: pog.Connection) -> wisp.Response {
                     201,
                   )
                 }
-                Ok(pog.Returned(_, [])) -> wisp.internal_server_error()
+                Ok(pog.Returned(_, [])) ->
+                  error_response(
+                    "An account with this email already exists",
+                    409,
+                  )
                 Error(_) -> wisp.internal_server_error()
               }
             }
@@ -76,7 +94,7 @@ fn authenticate_user(req: wisp.Request, db: pog.Connection) -> wisp.Response {
   case decode.run(body, decoder) {
     Error(_) -> wisp.bad_request("Invalid request body")
     Ok(input) -> {
-      let email = string.trim(input.email)
+      let email = input.email |> string.trim |> string.lowercase
       case string.is_empty(email) || string.is_empty(input.password) {
         True -> wisp.bad_request("Email or password cannot be empty.")
         False -> {

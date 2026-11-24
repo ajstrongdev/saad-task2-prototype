@@ -7,6 +7,7 @@ import gleeunit
 import pog
 import server/handler/auth
 import server/handler/health
+import server/router
 import wisp/simulate
 
 pub fn main() -> Nil {
@@ -34,6 +35,40 @@ pub fn login_requires_post_test() {
   let response =
     auth.login_handler(simulate.request(http.Get, "/auth/login"), test_db())
   assert response.status == 405
+}
+
+pub fn register_requires_post_test() {
+  let response =
+    auth.register_handler(
+      simulate.request(http.Get, "/auth/register"),
+      test_db(),
+    )
+  assert response.status == 405
+}
+
+pub fn register_rejects_short_password_test() {
+  let request =
+    simulate.request(http.Post, "/auth/register")
+    |> simulate.json_body(
+      json.object([
+        #("email", json.string("test@example.com")),
+        #("password", json.string("short")),
+      ]),
+    )
+  let response = auth.register_handler(request, test_db())
+  assert response.status == 400
+  assert string.contains(simulate.read_body(response), "at least 8 characters")
+}
+
+pub fn cors_preflight_test() {
+  let request = simulate.request(http.Options, "/auth/register")
+  let context = router.Context(test_db(), "http://localhost:3000")
+  let response = router.handle_request(request, context)
+  assert response.status == 204
+  assert response.get_header(response, "access-control-allow-origin")
+    == Ok("http://localhost:3000")
+  assert response.get_header(response, "access-control-allow-credentials")
+    == Ok("true")
 }
 
 pub fn login_rejects_missing_password_test() {

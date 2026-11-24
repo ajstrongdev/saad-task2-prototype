@@ -17,7 +17,9 @@ pub fn main() -> Nil {
   let assert Ok(pog_config) = pog.url_config(db_pool_name, database_url)
   let assert Ok(_) = pog_config |> pog.pool_size(10) |> pog.start
   let connection = pog.named_connection(db_pool_name)
-  let context = router.Context(connection)
+  let client_origin =
+    result.unwrap(envoy.get("CLIENT_ORIGIN"), "http://localhost:3000")
+  let context = router.Context(connection, client_origin)
 
   let secret =
     result.unwrap(envoy.get("SECRET_KEY_BASE"), "wisp_secret_fallback")
