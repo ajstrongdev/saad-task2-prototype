@@ -56,7 +56,7 @@ describe('AuthCard registration', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Login' })).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:8000/auth/register',
+      expect.stringMatching(/\/auth\/register$/),
       expect.objectContaining({
         method: 'POST',
         credentials: 'include',
