@@ -17,19 +17,6 @@ To build this application for production:
 bun --bun run build
 ```
 
-## Styling
-
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
-
-### Removing Tailwind CSS
-
-If you prefer not to use Tailwind CSS:
-
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Remove `@tailwindcss/vite` and `tailwindcss` from `package.json`
-
 ## Linting & Formatting
 
 
@@ -39,6 +26,14 @@ This project uses [eslint](https://eslint.org/) and [prettier](https://prettier.
 bun --bun run lint
 bun --bun run format
 bun --bun run check
+```
+
+## Testing
+
+Component tests use Vitest:
+
+```bash
+bun run test
 ```
 
 
