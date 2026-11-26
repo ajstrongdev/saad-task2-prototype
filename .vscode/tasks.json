@@ -4,11 +4,19 @@
     {
       "label": "Start backend",
       "type": "shell",
-      "command": "gleam run",
+      "command": "set -a && . ./.env && set +a && gleam run",
       "options": {
-        "cwd": "${workspaceFolder}/server",
-        "env": {
-          "PATH": "C:\\Program Files\\Erlang OTP\\bin;${env:PATH}"
+        "cwd": "${workspaceFolder}/server"
+      },
+      "windows": {
+        "command": "Get-Content .env | ForEach-Object { if ($_ -match '^export ([A-Za-z_][A-Za-z0-9_]*)=(.*)$') { [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], 'Process') } }; gleam run",
+        "options": {
+          "shell": {
+            "executable": "powershell.exe"
+          },
+          "env": {
+            "PATH": "C:\\Program Files\\Erlang OTP\\bin;${env:PATH}"
+          }
         }
       },
       "isBackground": true,
@@ -45,12 +53,19 @@
     {
       "label": "Generate SQL",
       "type": "shell",
-      "command": "gleam run -m squirrel",
+      "command": "set -a && . ./.env && set +a && gleam run -m squirrel",
       "options": {
-        "cwd": "${workspaceFolder}/server",
-        "env": {
-          "DATABASE_URL": "postgres://gleam:gleam@localhost:5432/gleamdb",
-          "PATH": "C:\\Program Files\\Erlang OTP\\bin;${env:PATH}"
+        "cwd": "${workspaceFolder}/server"
+      },
+      "windows": {
+        "command": "Get-Content .env | ForEach-Object { if ($_ -match '^export ([A-Za-z_][A-Za-z0-9_]*)=(.*)$') { [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], 'Process') } }; gleam run -m squirrel",
+        "options": {
+          "shell": {
+            "executable": "powershell.exe"
+          },
+          "env": {
+            "PATH": "C:\\Program Files\\Erlang OTP\\bin;${env:PATH}"
+          }
         }
       },
       "dependsOn": "Start DB",
@@ -65,6 +80,6 @@
         "cwd": "${workspaceFolder}/server"
       },
       "problemMatcher": []
-    },
+    }
   ]
 }
