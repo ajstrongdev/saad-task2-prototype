@@ -15,3 +15,5 @@ todos.json
 *.ez
 /build
 erl_crash.dump
+*.env
+server/.env

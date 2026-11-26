@@ -3,6 +3,7 @@ import gleam/http/response
 import pog
 import server/handler/auth
 import server/handler/health
+import server/handler/seed
 import wisp.{type Request, type Response}
 
 pub type Context {
@@ -15,6 +16,7 @@ pub fn handle_request(req: Request, ctx: Context) -> Response {
     _ ->
       case wisp.path_segments(req) {
         ["health"] -> health.handler(req)
+        ["seed"] -> seed.handler(req, ctx.db)
         ["auth", "register"] -> auth.register_handler(req, ctx.db)
         ["auth", "login"] -> auth.login_handler(req, ctx.db)
         ["auth", "me"] -> auth.user_handler(req, ctx.db)

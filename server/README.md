@@ -33,7 +33,3 @@ Run tests with `gleam test`. To stop PostgreSQL, run `podman compose down`;
 this leaves the database volume intact.
 
 To generate type safe SQL run: `DATABASE_URL=postgres://gleam:gleam@localhost:5432/gleamdb gleam run -m squirrel`
-
-### Purpose
-
-To learn Gleam. 'Nuff said.
