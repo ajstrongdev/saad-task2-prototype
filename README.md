@@ -64,11 +64,12 @@ configure its values before running these commands.
 
 The server listens on <http://localhost:8000>.
 
+### API testing with Bruno
+
+Open the `bruno/` folder as a collection in Bruno. Its **Local** environment is
+selected by default and points to `http://localhost:8000`. 
+
 Run tests with `gleam test`. To stop PostgreSQL, run `podman compose down`;
 this leaves the database volume intact.
 
 To generate type safe SQL run: `DATABASE_URL=postgres://gleam:gleam@localhost:5432/gleamdb gleam run -m squirrel`
-
-### Purpose
-
-To learn Gleam. 'Nuff said.

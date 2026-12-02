@@ -1,0 +1,22 @@
+meta {
+  name: Seed
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/seed
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{seedApiKey}}
+}
+
+tests {
+  test("seed key is accepted", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.deep.equal({ message: "Database seeded successfully" });
+  });
+}

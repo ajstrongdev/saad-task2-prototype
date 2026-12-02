@@ -1,0 +1,18 @@
+meta {
+  name: Current User After Logout
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: none
+}
+
+tests {
+  test("logged-out requests are unauthorized", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.getBody()).to.deep.equal({ error: "Unauthorized" });
+  });
+}

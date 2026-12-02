@@ -1,0 +1,31 @@
+meta {
+  name: Login
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{testEmail}}",
+    "password": "{{testPassword}}"
+  }
+}
+
+tests {
+  test("login returns the user and a session cookie", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().id).to.be.a("number");
+    expect(res.getBody().email).to.equal(bru.getVar("testEmail"));
+    expect(res.getHeader("set-cookie")).to.include("session=");
+  });
+}

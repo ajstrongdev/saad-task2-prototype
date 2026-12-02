@@ -1,0 +1,35 @@
+meta {
+  name: Register
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{testEmail}}",
+    "password": "{{testPassword}}"
+  }
+}
+
+script:pre-request {
+  // A new account for every send makes the collection safe to run repeatedly.
+  bru.setVar("testEmail", `bruno-${Date.now()}-${Math.floor(Math.random() * 1000000)}@example.test`);
+}
+
+tests {
+  test("register creates the test user", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().id).to.be.a("number");
+    expect(res.getBody().email).to.equal(bru.getVar("testEmail"));
+  });
+}
