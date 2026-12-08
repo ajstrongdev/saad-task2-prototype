@@ -43,6 +43,7 @@ CREATE TABLE enrollments (
 CREATE TABLE classes (
     id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     module_id INT NOT NULL REFERENCES modules(id) ON DELETE CASCADE,
+    class_type TEXT NOT NULL CHECK (class_type IN ('Lecture', 'Seminar')),
     start_time TIMESTAMP NOT NULL,
     end_time TIMESTAMP NOT NULL
 );
