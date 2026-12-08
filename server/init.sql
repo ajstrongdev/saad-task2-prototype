@@ -1,6 +1,9 @@
 CREATE TABLE users (
     id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email TEXT NOT NULL UNIQUE,
+    first_name TEXT,
+    last_name TEXT,
+    year INT,
     password_hash TEXT NOT NULL,
     created_at TIMESTAMP NOT NULL
 );
@@ -16,6 +19,7 @@ CREATE TABLE courses (
     id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name TEXT NOT NULL,
     description TEXT,
+    course_leader INT REFERENCES users(id) ON DELETE SET NULL,
     created_at TIMESTAMP NOT NULL
 );
 
@@ -25,13 +29,14 @@ CREATE TABLE modules (
     name TEXT NOT NULL,
     description TEXT,
     year INT NOT NULL,
+    module_leader INT REFERENCES users(id) ON DELETE SET NULL,
     created_at TIMESTAMP NOT NULL
 );
 
 CREATE TABLE enrollments (
     id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    module_id INT NOT NULL REFERENCES modules(id) ON DELETE CASCADE,
+    course_id INT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
     enrolled_at TIMESTAMP NOT NULL
 );
 
@@ -48,13 +53,6 @@ CREATE TABLE attendance (
     user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     present BOOLEAN NOT NULL DEFAULT FALSE,
     recorded_at TIMESTAMP NOT NULL
-);
-
-CREATE TABLE teaching_staff (
-    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    module_id INT NOT NULL REFERENCES modules(id) ON DELETE CASCADE,
-    assigned_at TIMESTAMP NOT NULL
 );
 
 CREATE TABLE academic_advisors (
