@@ -1,11 +1,41 @@
+import argus
 import envoy
 import gleam/http
 import gleam/http/request
 import pog
+import server/sql
 import wisp
 
-fn seed_db(_db: pog.Connection) -> wisp.Response {
-  wisp.json_response("{\"message\":\"Database seeded successfully\"}", 200)
+fn seed_db(db: pog.Connection) -> wisp.Response {
+  case argus.hasher() |> argus.hash("password") {
+    Error(_) -> wisp.internal_server_error()
+    Ok(argus.HashOutput(_, encoded_hash)) -> {
+      case sql.seed_users(db, encoded_hash) {
+        Error(_) -> wisp.internal_server_error()
+        Ok(_) ->
+          case sql.seed_courses(db) {
+            Error(_) -> wisp.internal_server_error()
+            Ok(_) ->
+              case sql.seed_modules(db) {
+                Error(_) -> wisp.internal_server_error()
+                Ok(_) ->
+                  case sql.seed_classes(db) {
+                    Error(_) -> wisp.internal_server_error()
+                    Ok(_) ->
+                      case sql.seed_enrollments(db) {
+                        Error(_) -> wisp.internal_server_error()
+                        Ok(_) ->
+                          wisp.json_response(
+                            "{\"message\":\"Database seeded successfully\"}",
+                            200,
+                          )
+                      }
+                  }
+              }
+          }
+      }
+    }
+  }
 }
 
 pub fn handler(req: wisp.Request, db: pog.Connection) -> wisp.Response {
