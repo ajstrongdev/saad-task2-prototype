@@ -24,7 +24,7 @@ From the project root, start PostgreSQL and then the Gleam server:
 
 ```sh
 podman compose up -d
-gleam run
+source .env && gleam run
 ```
 
 The server listens on <http://localhost:8000>.
