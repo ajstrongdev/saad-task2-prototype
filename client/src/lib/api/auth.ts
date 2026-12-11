@@ -39,3 +39,14 @@ export function register(credentials: Credentials) {
 export function login(credentials: Credentials) {
   return authRequest('/auth/login', credentials)
 }
+
+export async function currentUser(): Promise<User | null> {
+  const response = await fetch(`${API_URL}/auth/me`, {
+    credentials: 'include',
+  })
+
+  if (response.status === 401) return null
+  if (!response.ok) throw new Error('Unable to check your session')
+
+  return (await response.json()) as User
+}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useForm } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -17,6 +18,7 @@ import { login, register } from '@/lib/api/auth.ts'
 export function AuthCard(props: React.PropsWithChildren) {
   const [successMessage, setSuccessMessage] = useState('')
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
 
   const registerMutation = useMutation({ mutationFn: register })
   const loginMutation = useMutation({
@@ -44,6 +46,7 @@ export function AuthCard(props: React.PropsWithChildren) {
         return
       }
       setSuccessMessage('You are logged in.')
+      await navigate({ to: '/dashboard' })
     },
   })
 
