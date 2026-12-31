@@ -69,3 +69,5 @@ CREATE TABLE audit (
     action TEXT NOT NULL,
     timestamp TIMESTAMP NOT NULL
 );
+
+CREATE UNIQUE INDEX attendance_class_user_unique ON attendance (class_id, user_id);

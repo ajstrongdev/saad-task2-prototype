@@ -3,6 +3,7 @@ import gleam/http/response
 import pog
 import server/handler/auth
 import server/handler/health
+import server/handler/attendance
 import server/handler/seed
 import wisp.{type Request, type Response}
 
@@ -21,6 +22,8 @@ pub fn handle_request(req: Request, ctx: Context) -> Response {
         ["auth", "login"] -> auth.login_handler(req, ctx.db)
         ["auth", "me"] -> auth.user_handler(req, ctx.db)
         ["auth", "logout"] -> auth.logout_handler(req, ctx.db)
+        ["attendance"] -> attendance.handler(req, ctx.db)
+        ["attendance", "next"] -> attendance.next_class_handler(req, ctx.db)
         _ -> wisp.not_found()
       }
   }

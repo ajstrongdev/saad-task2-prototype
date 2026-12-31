@@ -24,11 +24,13 @@ fn seed_db(db: pog.Connection) -> wisp.Response {
                     Ok(_) ->
                       case sql.seed_enrollments(db) {
                         Error(_) -> wisp.internal_server_error()
-                        Ok(_) ->
-                          wisp.json_response(
+                        Ok(_) -> case sql.seed_attendance(db) {
+                          Error(_) -> wisp.internal_server_error()
+                          Ok(_) -> wisp.json_response(
                             "{\"message\":\"Database seeded successfully\"}",
                             200,
                           )
+                        }
                       }
                   }
               }

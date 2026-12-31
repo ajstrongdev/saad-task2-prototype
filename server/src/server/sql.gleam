@@ -146,6 +146,86 @@ LIMIT 1;
   |> pog.execute(db)
 }
 
+pub type GetStudentAttendanceRow {
+  GetStudentAttendanceRow(
+    id: Int,
+    module: String,
+    class_type: String,
+    start_time: String,
+    end_time: String,
+    present: Bool,
+  )
+}
+
+pub fn get_student_attendance(
+  db: pog.Connection,
+  user_id: Int,
+) -> Result(pog.Returned(GetStudentAttendanceRow), pog.QueryError) {
+  let decoder = {
+    use id <- decode.field(0, decode.int)
+    use module <- decode.field(1, decode.string)
+    use class_type <- decode.field(2, decode.string)
+    use start_time <- decode.field(3, decode.string)
+    use end_time <- decode.field(4, decode.string)
+    use present <- decode.field(5, decode.bool)
+    decode.success(GetStudentAttendanceRow(id:, module:, class_type:, start_time:, end_time:, present:))
+  }
+
+  "SELECT classes.id, modules.name, classes.class_type,
+    to_char(classes.start_time, 'YYYY-MM-DD HH24:MI'),
+    to_char(classes.end_time, 'YYYY-MM-DD HH24:MI'),
+    COALESCE(attendance.present, FALSE)
+  FROM enrollments
+  JOIN courses ON courses.id = enrollments.course_id
+  JOIN modules ON modules.course_id = courses.id
+  JOIN classes ON classes.module_id = modules.id
+  LEFT JOIN attendance ON attendance.class_id = classes.id AND attendance.user_id = enrollments.user_id
+  WHERE enrollments.user_id = $1 AND classes.end_time <= CURRENT_TIMESTAMP
+  ORDER BY classes.start_time DESC;"
+  |> pog.query
+  |> pog.parameter(pog.int(user_id))
+  |> pog.returning(decoder)
+  |> pog.execute(db)
+}
+
+pub type GetNextClassRow {
+  GetNextClassRow(
+    id: Int,
+    module: String,
+    class_type: String,
+    start_time: String,
+    end_time: String,
+  )
+}
+
+pub fn get_next_class(
+  db: pog.Connection,
+  user_id: Int,
+) -> Result(pog.Returned(GetNextClassRow), pog.QueryError) {
+  let decoder = {
+    use id <- decode.field(0, decode.int)
+    use module <- decode.field(1, decode.string)
+    use class_type <- decode.field(2, decode.string)
+    use start_time <- decode.field(3, decode.string)
+    use end_time <- decode.field(4, decode.string)
+    decode.success(GetNextClassRow(id:, module:, class_type:, start_time:, end_time:))
+  }
+
+  "SELECT classes.id, modules.name, classes.class_type,
+    to_char(classes.start_time, 'YYYY-MM-DD HH24:MI'),
+    to_char(classes.end_time, 'YYYY-MM-DD HH24:MI')
+  FROM enrollments
+  JOIN modules ON modules.course_id = enrollments.course_id
+  JOIN classes ON classes.module_id = modules.id
+  WHERE enrollments.user_id = $1 AND classes.start_time > CURRENT_TIMESTAMP
+  ORDER BY classes.start_time ASC
+  LIMIT 1;"
+  |> pog.query
+  |> pog.parameter(pog.int(user_id))
+  |> pog.returning(decoder)
+  |> pog.execute(db)
+}
+
 /// A row you get from running the `get_user_by_email` query
 /// defined in `./src/server/sql/get_user_by_email.sql`.
 ///
@@ -176,6 +256,33 @@ pub fn get_user_by_email(
   "SELECT id, email, password_hash FROM users WHERE email = $1;"
   |> pog.query
   |> pog.parameter(pog.text(arg_1))
+  |> pog.returning(decoder)
+  |> pog.execute(db)
+}
+
+/// Runs the `seed_attendance` query
+/// defined in `./src/server/sql/seed_attendance.sql`.
+///
+/// > 🐿️ This function was generated automatically using v4.7.0 of
+/// > the [squirrel package](https://github.com/giacomocavalieri/squirrel).
+///
+pub fn seed_attendance(
+  db: pog.Connection,
+) -> Result(pog.Returned(Nil), pog.QueryError) {
+  let decoder = decode.map(decode.dynamic, fn(_) { Nil })
+
+  "INSERT INTO attendance (class_id, user_id, present, recorded_at)
+SELECT classes.id, enrollments.user_id,
+    (ROW_NUMBER() OVER (PARTITION BY enrollments.user_id ORDER BY classes.start_time) % 10) <> 0,
+    classes.start_time
+FROM enrollments
+JOIN courses ON courses.id = enrollments.course_id
+JOIN modules ON modules.course_id = courses.id
+JOIN classes ON classes.module_id = modules.id
+WHERE classes.start_time <= CURRENT_TIMESTAMP
+ON CONFLICT DO NOTHING;
+"
+  |> pog.query
   |> pog.returning(decoder)
   |> pog.execute(db)
 }
