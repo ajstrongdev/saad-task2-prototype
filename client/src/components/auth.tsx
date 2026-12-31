@@ -1,8 +1,8 @@
-import { useState } from 'react'
-import { useForm } from '@tanstack/react-form'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
-import { Button } from '@/components/ui/button'
+import { useState } from "react";
+import { useForm } from "@tanstack/react-form";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -10,64 +10,59 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { login, register } from '@/lib/api/auth.ts'
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { login, register } from "@/lib/api/auth.ts";
 
 export function AuthCard(props: React.PropsWithChildren) {
-  const [successMessage, setSuccessMessage] = useState('')
-  const queryClient = useQueryClient()
-  const navigate = useNavigate()
+  const [successMessage, setSuccessMessage] = useState("");
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
-  const registerMutation = useMutation({ mutationFn: register })
+  const registerMutation = useMutation({ mutationFn: register });
   const loginMutation = useMutation({
     mutationFn: login,
-    onSuccess: (user) => queryClient.setQueryData(['auth', 'me'], user),
-  })
+    onSuccess: (user) => queryClient.setQueryData(["auth", "me"], user),
+  });
 
   const form = useForm({
     defaultValues: {
-      email: '',
-      password: '',
-      confirmPassword: '',
+      email: "",
+      password: "",
+      confirmPassword: "",
     },
     onSubmit: async ({ value }) => {
-      setSuccessMessage('')
-      registerMutation.reset()
-      loginMutation.reset()
+      setSuccessMessage("");
+      registerMutation.reset();
+      loginMutation.reset();
 
       try {
         await loginMutation.mutateAsync({
           email: value.email,
           password: value.password,
-        })
+        });
       } catch {
-        return
+        return;
       }
-      setSuccessMessage('You are logged in.')
-      await navigate({ to: '/dashboard' })
+      setSuccessMessage("You are logged in.");
+      await navigate({ to: "/dashboard" });
     },
-  })
+  });
 
-  const mutationError = registerMutation.error ?? loginMutation.error
-  const isPending = registerMutation.isPending || loginMutation.isPending
+  const mutationError = registerMutation.error ?? loginMutation.error;
+  const isPending = registerMutation.isPending || loginMutation.isPending;
 
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>
-          Sign in to your account
-        </CardTitle>
-        <CardDescription>
-          Enter your email and password to access your account.
-        </CardDescription>
+        <CardTitle>Attendance Monitoring System</CardTitle>
       </CardHeader>
       <form
         onSubmit={(event) => {
-          event.preventDefault()
-          event.stopPropagation()
-          void form.handleSubmit()
+          event.preventDefault();
+          event.stopPropagation();
+          void form.handleSubmit();
         }}
       >
         <CardContent>
@@ -76,10 +71,9 @@ export function AuthCard(props: React.PropsWithChildren) {
               name="email"
               validators={{
                 onBlur: ({ value }) => {
-                  if (!value.trim()) return 'Email is required'
-                  if (!/^\S+@\S+\.\S+$/.test(value))
-                    return 'Enter a valid email'
-                  return undefined
+                  if (!value.trim()) return "Email is required";
+                  if (!/^\S+@\S+\.\S+$/.test(value)) return "Enter a valid email";
+                  return undefined;
                 },
               }}
             >
@@ -110,8 +104,8 @@ export function AuthCard(props: React.PropsWithChildren) {
               name="password"
               validators={{
                 onBlur: ({ value }) => {
-                  if (!value) return 'Password is required'
-                  return undefined
+                  if (!value) return "Password is required";
+                  return undefined;
                 },
               }}
             >
@@ -138,26 +132,16 @@ export function AuthCard(props: React.PropsWithChildren) {
               )}
             </form.Field>
             <div aria-live="polite">
-              {mutationError && (
-                <p className="text-sm text-destructive">
-                  {mutationError.message}
-                </p>
-              )}
-              {successMessage && (
-                <p className="text-sm text-emerald-600">{successMessage}</p>
-              )}
+              {mutationError && <p className="text-sm text-destructive">{mutationError.message}</p>}
+              {successMessage && <p className="text-sm text-emerald-600">{successMessage}</p>}
             </div>
           </div>
         </CardContent>
         <CardFooter className="mt-6 flex-col gap-2">
           <form.Subscribe selector={(state) => [state.canSubmit]}>
             {([canSubmit]) => (
-              <Button
-                type="submit"
-                className="w-full"
-                disabled={!canSubmit || isPending}
-              >
-                {isPending ? 'Signing in...' : 'Sign In'}
+              <Button type="submit" className="w-full" disabled={!canSubmit || isPending}>
+                {isPending ? "Signing in..." : "Sign In"}
               </Button>
             )}
           </form.Subscribe>
@@ -165,5 +149,5 @@ export function AuthCard(props: React.PropsWithChildren) {
       </form>
       {props.children}
     </Card>
-  )
+  );
 }
