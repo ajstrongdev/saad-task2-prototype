@@ -8,6 +8,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { API_URL, type AttendanceRecord, type ClassRecord } from "@/lib/types";
 
@@ -21,8 +23,10 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 function Dashboard() {
+  const pageSize = 10;
   const { user } = Route.useRouteContext();
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
+  const [page, setPage] = useState(0);
   const [loadError, setLoadError] = useState(false);
   const [nextClass, setNextClass] = useState<ClassRecord | null>();
   const [nextClassError, setNextClassError] = useState(false);
@@ -42,8 +46,10 @@ function Dashboard() {
       .then((classes) => setNextClass(classes[0] ?? null))
       .catch(() => setNextClassError(true));
   }, []);
-  const givenName = user.email.split("@")[0].split("_")[0];
-  const firstName = givenName.charAt(0).toUpperCase() + givenName.slice(1);
+  const [firstName, lastName] = user.email
+    .split("@")[0]
+    .split("_")
+    .map((name) => name.charAt(0).toUpperCase() + name.slice(1));
   const attended = records.filter((record) => record.present).length;
   const attendancePercent = records.length === 0
     ? 0
@@ -56,6 +62,8 @@ function Dashboard() {
   const weekday = today.toLocaleDateString("en-GB", { weekday: "long" });
   const month = today.toLocaleDateString("en-GB", { month: "long" });
   const dateLabel = `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${day}${ordinal} ${month.charAt(0).toUpperCase()}${month.slice(1)} ${today.getFullYear()}`;
+  const pageCount = Math.ceil(records.length / pageSize);
+  const pageRecords = records.slice(page * pageSize, (page + 1) * pageSize);
 
   return (
     <main className="min-h-screen bg-muted/40">
@@ -63,7 +71,7 @@ function Dashboard() {
 
       <div className="mx-auto max-w-6xl px-6 py-10">
         <section className="mb-8">
-          <h1 className="text-3xl font-semibold">Welcome, {firstName}</h1>
+          <h1 className="text-3xl font-semibold">Welcome, {firstName} {lastName}</h1>
           <p className="mt-2 text-muted-foreground">{dateLabel}</p>
         </section>
         <section className="mb-8 grid gap-4 sm:grid-cols-2">
@@ -121,7 +129,7 @@ function Dashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {records.map((record) => (
+                    {pageRecords.map((record) => (
                       <tr key={record.id} className="border-t">
                         <td className="p-3 font-medium">{record.module}</td>
                         <td className="p-3">{record.classType}</td>
@@ -133,6 +141,33 @@ function Dashboard() {
                 </table>
               </CardContent>
             </Card>
+          ) : null}
+          {pageCount > 1 ? (
+            <div className="mt-4 flex items-center justify-between">
+              <p className="text-sm text-muted-foreground">
+                Page {page + 1} of {pageCount}
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  disabled={page === 0}
+                  onClick={() => setPage((current) => current - 1)}
+                  aria-label="Previous page"
+                >
+                  <ChevronLeft aria-hidden="true" />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  disabled={page >= pageCount - 1}
+                  onClick={() => setPage((current) => current + 1)}
+                  aria-label="Next page"
+                >
+                  <ChevronRight aria-hidden="true" />
+                </Button>
+              </div>
+            </div>
           ) : null}
         </section>
       </div>
